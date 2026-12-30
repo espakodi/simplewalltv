@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Wall TV · Repositorio Kodi</title>
+  <meta name="description" content="Repositorio oficial para instalar y actualizar el addon Simple Wall TV en Kodi.">
+  <link rel="canonical" href="https://espakodi.github.io/simplewalltv/">
+  <link rel="icon" type="image/png" href="plugin.image.simplewalltv/icon.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b131c;
+      --card: #121e2b;
+      --border: #24364a;
+      --text: #eef4f8;
+      --muted: #b4c4d4;
+      --accent: #92dff1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1rem 3rem;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    header img {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 1.8rem; }
+    h2 { margin: 0 0 0.75rem; font-size: 1.2rem; color: var(--accent); }
+    p.lead { margin: 0.25rem 0 0; color: var(--muted); }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1rem;
+    }
+    a { color: var(--accent); }
+    .downloads {
+      display: grid;
+      gap: 0.65rem;
+    }
+    .dl-item {
+      padding: 0.75rem 1rem;
+      background: rgba(146, 223, 241, 0.08);
+      border: 1px solid rgba(146, 223, 241, 0.35);
+      border-radius: 8px;
+    }
+    .dl-link {
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .dl-link:hover { text-decoration: underline; }
+    .dl-desc {
+      display: inline-block;
+      margin-top: 0.2rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      background: #081018;
+      border-radius: 6px;
+    }
+    code { padding: 0.15rem 0.35rem; font-size: 0.92em; }
+    pre {
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      margin: 0.5rem 0 0;
+    }
+    ol { padding-left: 1.35rem; margin: 0.5rem 0 0; }
+    li { margin-bottom: 0.45rem; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="plugin.image.simplewalltv/icon.png" alt="Simple Wall TV">
+      <div>
+        <h1>Simple Wall TV</h1>
+        <p class="lead">Repositorio oficial para Kodi · Versión 1.0.6</p>
+      </div>
+    </header>
+
+    <section>
+      <h2>Descargas directas</h2>
+      <div class="downloads">
+        <div class="dl-item">
+          <a href="repository.simplewalltv-1.0.0.zip" class="dl-link" download>repository.simplewalltv-1.0.0.zip</a><br>
+          <span class="dl-desc">Repositorio oficial (recomendado para recibir actualizaciones automáticas)</span>
+        </div>
+        <div class="dl-item">
+          <a class="dl-link" href="plugin.image.simplewalltv/plugin.image.simplewalltv-1.0.6.zip" download>plugin.image.simplewalltv-1.0.6.zip</a><br>
+          <span class="dl-desc">Addon directo v1.0.6 (sin actualizaciones automáticas)</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Instalar desde repositorio en Kodi</h2>
+      <ol>
+        <li>Ve a <strong>Ajustes</strong> → <strong>Administrador de archivos</strong> → <strong>Añadir fuente</strong>.</li>
+        <li>Introduce esta URL exacta: <code>https://espakodi.github.io/simplewalltv/</code></li>
+        <li>Asígnale un nombre (por ejemplo, <code>simplewalltv</code>) y pulsa OK.</li>
+        <li>Ve a <strong>Add-ons</strong> → icono de paquete → <strong>Instalar desde archivo ZIP</strong> (activa <strong>Orígenes desconocidos</strong> si Kodi lo pide).</li>
+        <li>Selecciona la fuente <code>simplewalltv</code> → <code>repository.simplewalltv-1.0.0.zip</code>.</li>
+        <li>Cuando se instale, entra en <strong>Instalar desde repositorio</strong> → <strong>Simple Wall TV Repository</strong> → <strong>Add-ons de imágenes</strong> → <strong>Simple Wall TV</strong> → <strong>Instalar</strong>.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Activar como salvapantallas</h2>
+      <p><strong>Ajustes</strong> → <strong>Interfaz</strong> → <strong>Salvapantallas</strong> → <strong>Modo de salvapantallas</strong> → <strong>Simple Wall TV</strong>.</p>
+    </section>
+
+    <section>
+      <h2>Verificación de integridad</h2>
+      <pre>plugin.image.simplewalltv-1.0.6.zip
+MD5:    b1cd74621390780f41ef40c00330d212
+SHA256: ac37ad72babaafcdaa05c05b3fac7d3c61788776da44d1a7e873b523a7c0d400
+
+repository.simplewalltv-1.0.0.zip
+MD5:    c3ff2b3d65f0ce88d48d68c34842cfd6
+SHA256: 0b063956f540700c48376dc21dbcc17a7b9b8506d9b02553421d10ca0d7f7c41</pre>
+    </section>
+
+    <footer>
+      <a rel="noopener" href="https://accessibleapps.pages.dev/">accessibleapps.pages.dev</a> ·
+      <a rel="noopener" href="https://github.com/espakodi/simplewalltv">GitHub</a>
+    </footer>
+  </main>
+</body>
+</html>
