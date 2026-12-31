@@ -1,159 +1,1445 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simple Wall TV · Repositorio Kodi</title>
-  <meta name="description" content="Repositorio oficial para instalar y actualizar el addon Simple Wall TV en Kodi.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0b131c">
+  <meta name="description" content="Simple Wall TV: repositorio oficial e instrucciones de instalación para Kodi.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Simple Wall TV">
+  <meta property="og:url" content="https://espakodi.github.io/simplewalltv/">
+  <meta property="og:title" content="Simple Wall TV · Repositorio para Kodi">
+  <meta property="og:description" content="Visor y salvapantallas con fotos de Wikimedia Commons y de la NASA">
+  <meta property="og:image" content="https://espakodi.github.io/simplewalltv/plugin.image.simplewalltv/icon.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="256">
+  <meta property="og:image:height" content="256">
+  <meta property="og:image:alt" content="Simple Wall TV">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Simple Wall TV · Repositorio para Kodi">
+  <meta name="twitter:description" content="Visor y salvapantallas con fotos de Wikimedia Commons y de la NASA">
+  <meta name="twitter:image" content="https://espakodi.github.io/simplewalltv/plugin.image.simplewalltv/icon.png">
+  <title>Simple Wall TV · Repositorio para Kodi</title>
   <link rel="canonical" href="https://espakodi.github.io/simplewalltv/">
   <link rel="icon" type="image/png" href="plugin.image.simplewalltv/icon.png">
+  <link rel="preload" href="plugin.image.simplewalltv/fanart.jpg" as="image">
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0b131c;
-      --card: #121e2b;
-      --border: #24364a;
-      --text: #eef4f8;
-      --muted: #b4c4d4;
+      --bg: #081018;
+      --glass: rgba(11, 19, 28, 0.82);
+      --glass-strong: rgba(9, 16, 24, 0.9);
+      --glass-soft: rgba(11, 19, 28, 0.68);
+      --border: rgba(255, 255, 255, 0.14);
+      --border-accent: rgba(146, 223, 241, 0.38);
+      --text: #f1f6fa;
+      --muted: #b9cad9;
       --accent: #92dff1;
+      --accent-ink: #07131c;
+      --ok: #7be0b8;
+      --shadow: 0 22px 54px rgba(0, 0, 0, 0.52);
+      --radius: 16px;
+      --maxw: 980px;
     }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
-      padding: 2rem 1rem 3rem;
+      min-height: 100vh;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.58;
+      overflow-x: hidden;
     }
-    main {
-      max-width: 780px;
-      margin: 0 auto;
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: #060b11;
+      pointer-events: none;
     }
+
+    .bg-layer {
+      position: absolute;
+      inset: -3%;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transform: scale(1.04);
+      transition: opacity 1.35s ease, transform 20s ease-out;
+      will-change: opacity, transform;
+    }
+
+    .bg-layer.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(8, 16, 24, 0.18), rgba(6, 12, 18, 0.68) 85%),
+        linear-gradient(180deg, rgba(6, 12, 18, 0.52) 0%, rgba(6, 12, 18, 0.32) 45%, rgba(6, 12, 18, 0.72) 100%);
+      transition: opacity 0.45s ease;
+    }
+
+    body.view-wallpaper .scrim { opacity: 0.18; }
+    body.view-wallpaper main,
+    body.view-wallpaper footer,
+    body.view-wallpaper header nav,
+    body.view-wallpaper .brand {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+    }
+
     header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(8, 15, 22, 0.76);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+
+    body.view-wallpaper header {
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border-bottom-color: transparent;
+    }
+
+    .wrap {
+      width: min(100% - 2rem, var(--maxw));
+      margin-inline: auto;
+    }
+
+    .bar {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 1rem;
-      margin-bottom: 1.5rem;
+      min-height: 64px;
+      padding: 0.5rem 0;
     }
-    header img {
-      width: 72px;
-      height: 72px;
-      border-radius: 14px;
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      transition: opacity 0.3s ease;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
       object-fit: cover;
-      border: 1px solid var(--border);
     }
-    h1 { margin: 0; font-size: 1.8rem; }
-    h2 { margin: 0 0 0.75rem; font-size: 1.2rem; color: var(--accent); }
-    p.lead { margin: 0.25rem 0 0; color: var(--muted); }
-    section {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem 1.4rem;
-      margin-bottom: 1rem;
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      transition: opacity 0.3s ease;
     }
-    a { color: var(--accent); }
-    .downloads {
-      display: grid;
+
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding: 0.42rem 0.75rem;
+      border-radius: 999px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .nav-link:hover,
+    .nav-link[aria-current="location"] {
+      color: var(--text);
+      background: rgba(146, 223, 241, 0.14);
+    }
+
+    .top-tools {
+      display: inline-flex;
+      align-items: center;
       gap: 0.65rem;
     }
-    .dl-item {
-      padding: 0.75rem 1rem;
-      background: rgba(146, 223, 241, 0.08);
-      border: 1px solid rgba(146, 223, 241, 0.35);
-      border-radius: 8px;
-    }
-    .dl-link {
+
+    .clock {
+      font-variant-numeric: tabular-nums;
       font-weight: 600;
-      text-decoration: none;
+      font-size: 1.05rem;
+      letter-spacing: 0.03em;
+      color: rgba(241, 246, 250, 0.92);
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      background: rgba(8, 15, 22, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
     }
-    .dl-link:hover { text-decoration: underline; }
-    .dl-desc {
-      display: inline-block;
-      margin-top: 0.2rem;
-      font-size: 0.9rem;
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(11, 19, 28, 0.78);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.42rem 0.85rem;
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-accent);
+      background: rgba(146, 223, 241, 0.18);
+    }
+
+    .icon-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    main, footer {
+      position: relative;
+      z-index: 5;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    main {
+      padding: 2.2rem 0 3.2rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.35rem;
+    }
+
+    .box {
+      min-width: 0;
+      max-width: 100%;
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.65rem 1.8rem;
+    }
+
+    .box-strong {
+      background: var(--glass-strong);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .hero-grid > * { min-width: 0; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(146, 223, 241, 0.12);
+      border: 1px solid var(--border-accent);
+      border-radius: 999px;
+      padding: 0.24rem 0.78rem;
+      margin-bottom: 0.8rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.85rem, 4vw, 2.65rem);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      margin: 0.75rem 0 1.25rem;
+      max-width: 580px;
+    }
+
+    .lead picture,
+    .feat picture {
+      display: block;
+    }
+
+    .lead img {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .hero-icon {
+      width: 112px;
+      height: 112px;
+      border-radius: 22px;
+      border: 1px solid var(--border-accent);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      object-fit: cover;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.68rem 1.2rem;
+      border-radius: 10px;
+      font-weight: 650;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s, border-color 0.2s;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn.primary:hover { background: #b1e9f6; }
+
+    .btn.secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn.secondary:hover {
+      border-color: var(--border-accent);
+      background: rgba(146, 223, 241, 0.14);
+    }
+
+    .wall-dock {
+      margin-top: 1.45rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      min-width: 0;
+      gap: 0.85rem;
+    }
+
+    .wall-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .photo-caption {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+      font-size: 0.88rem;
       color: var(--muted);
     }
+
+    .badge-src {
+      flex: none;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: rgba(146, 223, 241, 0.12);
+      border: 1px solid rgba(146, 223, 241, 0.28);
+      border-radius: 6px;
+      padding: 0.14rem 0.45rem;
+    }
+
+    .photo-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 44ch;
+      color: var(--text);
+    }
+
+    .wall-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.36rem 0.72rem;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(146, 223, 241, 0.16);
+      border-color: var(--border-accent);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 999px;
+      padding: 0.32rem 0.8rem;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .chip:hover {
+      color: var(--text);
+      border-color: var(--border-accent);
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .source {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem 1rem;
+      padding: 1.05rem 1.4rem;
+      border-color: var(--border-accent);
+      background: var(--glass-strong);
+    }
+
+    .source strong {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.96rem;
+      color: var(--accent);
+    }
+
+    .source-code {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
     code, pre {
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      background: #081018;
-      border-radius: 6px;
+      background: rgba(4, 9, 14, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
     }
-    code { padding: 0.15rem 0.35rem; font-size: 0.92em; }
-    pre {
+
+    code {
+      padding: 0.24rem 0.55rem;
+      font-size: 0.92rem;
+      color: #dff6fc;
+      overflow-wrap: anywhere;
+    }
+
+    .copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(146, 223, 241, 0.14);
+      color: var(--text);
+      border: 1px solid var(--border-accent);
+      border-radius: 8px;
+      padding: 0.42rem 0.85rem;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .copy:hover {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .copy.copied {
+      background: var(--ok);
+      color: #062116;
+      border-color: var(--ok);
+    }
+
+    #feedback {
+      margin: -0.7rem 0 0;
+      min-height: 1.4rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ok);
+      text-align: right;
+    }
+
+    h2 {
+      margin: 0 0 1rem;
+      font-size: 1.32rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    h2::before {
+      content: "";
+      width: 4px;
+      height: 1.15em;
+      border-radius: 99px;
+      background: var(--accent);
+      flex: none;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.95rem;
+    }
+
+    .feat {
+      min-width: 0;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+    }
+
+    .feat img {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    fieldset {
+      border: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 0.45rem;
+      background: rgba(4, 9, 14, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.3rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .tabs label {
+      padding: 0.45rem 0.95rem;
+      border-radius: 7px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    #via-url:checked ~ .tabs label[for="via-url"],
+    #via-zip:checked ~ .tabs label[for="via-zip"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    #via-url:checked ~ ol .via-zip { display: none; }
+    #via-zip:checked ~ ol .via-url { display: none; }
+
+    ol.steps {
+      margin: 0;
+      padding-left: 1.35rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.95rem;
+    }
+
+    ol.steps li { min-width: 0; }
+
+    ol.steps li::marker {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    ol.steps h3 {
+      margin: 0 0 0.28rem;
+      font-size: 1.02rem;
+      color: var(--text);
+    }
+
+    ol.steps p {
+      margin: 0.25rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    ol.steps b { color: var(--text); }
+
+    .address {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0.45rem 0;
+    }
+
+    .zip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.45rem;
+      padding: 0.58rem 1rem;
+      border-radius: 9px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      text-decoration: none;
+      font-weight: 650;
+      font-size: 0.93rem;
+    }
+
+    .zip-btn:hover { background: #b1e9f6; }
+
+    details {
+      margin-top: 0.65rem;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 10px;
+      padding: 0.65rem 0.95rem;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--accent);
+      font-size: 0.93rem;
+    }
+
+    details p {
+      margin: 0.5rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .saver-note {
+      margin-top: 1.2rem;
+      padding: 0.95rem 1.1rem;
+      border-radius: 12px;
+      background: rgba(146, 223, 241, 0.09);
+      border: 1px solid var(--border-accent);
+      font-size: 0.94rem;
+    }
+
+    .saver-note strong { color: var(--accent); }
+
+    ul.downloads {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.7rem;
+    }
+
+    ul.downloads li {
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.35rem 1rem;
+      padding: 0.85rem 1.05rem;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    ul.downloads a {
+      color: var(--accent);
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.95rem;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    ul.downloads a:hover { text-decoration: underline; }
+
+    ul.downloads span {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    pre.hashes {
+      margin: 0.65rem 0 0;
       padding: 0.85rem 1rem;
       overflow-x: auto;
-      font-size: 0.85rem;
-      border: 1px solid var(--border);
-      margin: 0.5rem 0 0;
+      font-size: 0.83rem;
+      line-height: 1.5;
+      color: #d6edf6;
     }
-    ol { padding-left: 1.35rem; margin: 0.5rem 0 0; }
-    li { margin-bottom: 0.45rem; }
+
+    .wall-banner {
+      position: fixed;
+      left: 1rem;
+      bottom: 1rem;
+      max-width: calc(100vw - 2rem);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(8, 15, 22, 0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--text);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    #banner-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
+
+    body.view-wallpaper .wall-banner {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
     footer {
-      text-align: center;
+      padding: 0 0 2.4rem;
+    }
+
+    .foot-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem 1rem;
+      padding: 0.95rem 1.35rem;
+      font-size: 0.88rem;
       color: var(--muted);
-      font-size: 0.9rem;
-      margin-top: 1.5rem;
+      background: var(--glass-soft);
+    }
+
+    .foot-links {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+    }
+
+    .foot-links a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .foot-links a:hover { text-decoration: underline; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 720px) {
+      .wrap { width: min(100% - 1.5rem, var(--maxw)); }
+      .bar { min-height: 56px; gap: 0.5rem; }
+      .brand { font-size: 0.96rem; gap: 0.45rem; }
+      .brand img { width: 30px; height: 30px; border-radius: 8px; }
+      .top-tools { gap: 0.4rem; }
+      .clock { font-size: 0.9rem; padding: 0.22rem 0.5rem; }
+      .icon-btn { padding: 0.36rem 0.72rem; font-size: 0.82rem; white-space: nowrap; }
+      nav { display: none; }
+
+      main { padding: 1.35rem 0 2.2rem; gap: 1rem; }
+      .box { padding: 1.25rem 1.05rem; border-radius: 14px; }
+
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.95rem;
+        text-align: center;
+        justify-items: center;
+      }
+      .hero-grid > div {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .hero-icon { width: 84px; height: 84px; border-radius: 18px; order: -1; }
+      .eyebrow { margin-bottom: 0.55rem; font-size: 0.82rem; }
+      h1 { font-size: 1.95rem; }
+      .lead { width: 100%; max-width: 340px; margin: 0.7rem auto 1.1rem; }
+      .actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.6rem;
+      }
+      .btn { justify-content: center; padding: 0.68rem 0.75rem; font-size: 0.9rem; }
+
+      .wall-dock { margin-top: 1.2rem; padding-top: 1rem; gap: 0.75rem; }
+      .wall-meta { flex-direction: column; align-items: stretch; gap: 0.65rem; }
+      .photo-caption { justify-content: center; width: 100%; }
+      .photo-name { max-width: none; min-width: 0; font-size: 0.84rem; }
+      .wall-controls { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; gap: 0.45rem; }
+      .ctrl-btn { text-align: center; padding: 0.44rem 0.45rem; font-size: 0.83rem; }
+      .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; }
+      .chip { text-align: center; padding: 0.42rem 0.35rem; font-size: 0.82rem; }
+
+      .source {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+        gap: 0.6rem;
+        padding: 1.05rem;
+      }
+      .source strong { justify-content: center; }
+      .source-code { flex-direction: column; align-items: stretch; gap: 0.55rem; width: 100%; }
+      .source-code code,
+      .address code {
+        display: block;
+        width: 100%;
+        text-align: center;
+        font-size: 0.78rem;
+        padding: 0.48rem 0.45rem;
+      }
+      .source-code .copy,
+      .address .copy { justify-content: center; width: 100%; padding: 0.52rem 0.85rem; }
+      #feedback { text-align: center; margin-top: -0.4rem; }
+
+      h2 { font-size: 1.18rem; margin-bottom: 0.85rem; }
+      .features { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+      .feat { padding: 0.95rem 1rem; }
+
+      .tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; text-align: center; }
+      .tabs label { padding: 0.5rem 0.5rem; font-size: 0.88rem; }
+      ol.steps { padding-left: 1.2rem; gap: 0.9rem; }
+      ol.steps p { font-size: 0.91rem; }
+      ol.steps code { font-size: 0.84rem; }
+      ol.steps .address code { font-size: 0.74rem; padding: 0.48rem 0.35rem; }
+      .address { display: flex; flex-direction: column; align-items: stretch; width: 100%; margin: 0.55rem 0; }
+      .zip-btn { justify-content: center; width: 100%; text-align: center; font-size: 0.84rem; padding: 0.65rem 0.75rem; }
+      .saver-note { font-size: 0.89rem; padding: 0.85rem 0.95rem; }
+
+      ul.downloads li { flex-direction: column; align-items: flex-start; gap: 0.25rem; padding: 0.8rem 0.9rem; }
+      ul.downloads a { font-size: 0.84rem; }
+      pre.hashes { font-size: 0.74rem; padding: 0.75rem 0.8rem; }
+
+      .foot-box { flex-direction: column; text-align: center; gap: 0.55rem; padding: 0.95rem 1rem; font-size: 0.84rem; }
+      .foot-links { justify-content: center; gap: 1rem; }
+      .wall-banner { left: 0.75rem; right: 0.75rem; max-width: none; bottom: 0.75rem; justify-content: space-between; padding: 0.48rem 0.7rem; gap: 0.45rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .bg-layer { transition: opacity 0.4s ease; transform: none !important; }
     }
   </style>
 </head>
-<body>
-  <main>
-    <header>
-      <img src="plugin.image.simplewalltv/icon.png" alt="Simple Wall TV">
-      <div>
-        <h1>Simple Wall TV</h1>
-        <p class="lead">Repositorio oficial para Kodi · Versión 1.0.6</p>
+<body id="inicio">
+  <div class="stage" aria-hidden="true">
+    <div id="bg-a" class="bg-layer active" style="background-image: url('plugin.image.simplewalltv/fanart.jpg');"></div>
+    <div id="bg-b" class="bg-layer"></div>
+  </div>
+  <div class="scrim" aria-hidden="true"></div>
+
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#inicio">
+        <img src="plugin.image.simplewalltv/icon.png" alt="" width="34" height="34">
+        Simple Wall TV
+      </a>
+      <nav aria-label="Principal">
+        <a class="nav-link" href="#inicio" aria-current="location">Inicio</a>
+        <a class="nav-link" href="#colecciones">Colecciones</a>
+        <a class="nav-link" href="#instalacion">Instalación</a>
+        <a class="nav-link" href="#archivos">Archivos</a>
+      </nav>
+      <div class="top-tools">
+        <span id="clock" class="clock" aria-label="Hora actual">--:--</span>
+        <button id="toggle-wall" class="icon-btn" type="button" aria-pressed="false" title="Ocultar el contenido para ver el fondo">Ver fondo</button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <section>
-      <h2>Descargas directas</h2>
-      <div class="downloads">
-        <div class="dl-item">
-          <a href="repository.simplewalltv-1.0.0.zip" class="dl-link" download>repository.simplewalltv-1.0.0.zip</a><br>
-          <span class="dl-desc">Repositorio oficial (recomendado para recibir actualizaciones automáticas)</span>
+  <main class="wrap">
+    <section class="box hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Add-on para Kodi <span id="addon-ver">v1.0.6</span></div>
+          <h1>Simple Wall TV</h1>
+          <p class="lead">
+            <picture>
+              <source media="(max-width: 720px)" srcset="assets/hero-lead-m.svg" width="326" height="110">
+              <img src="assets/hero-lead.svg" alt="" width="580" height="71">
+            </picture>
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="#instalacion">Instalar en Kodi</a>
+            <a class="btn secondary" href="#archivos">Ver archivos ZIP</a>
+          </div>
         </div>
-        <div class="dl-item">
-          <a class="dl-link" href="plugin.image.simplewalltv/plugin.image.simplewalltv-1.0.6.zip" download>plugin.image.simplewalltv-1.0.6.zip</a><br>
-          <span class="dl-desc">Addon directo v1.0.6 (sin actualizaciones automáticas)</span>
+        <img class="hero-icon" src="plugin.image.simplewalltv/icon.png" alt="Icono de Simple Wall TV" width="112" height="112">
+      </div>
+
+      <div class="wall-dock" aria-label="Fondo rotativo en directo">
+        <div class="wall-meta">
+          <div class="photo-caption">
+            <span id="photo-src" class="badge-src">Wikimedia Commons</span>
+            <span id="photo-title" class="photo-name">Cargando fotografías destacadas...</span>
+          </div>
+          <div class="wall-controls">
+            <button id="btn-prev" class="ctrl-btn" type="button" aria-label="Foto anterior">Anterior</button>
+            <button id="btn-pause" class="ctrl-btn" type="button" aria-pressed="false">Pausar</button>
+            <button id="btn-next" class="ctrl-btn" type="button" aria-label="Siguiente foto">Siguiente</button>
+          </div>
+        </div>
+        <div class="chips" role="group" aria-label="Colecciones del fondo">
+          <button class="chip" type="button" data-col="featured" aria-pressed="true">Destacadas</button>
+          <button class="chip" type="button" data-col="landscapes" aria-pressed="false">Paisajes</button>
+          <button class="chip" type="button" data-col="astronomy" aria-pressed="false">Astronomía</button>
+          <button class="chip" type="button" data-col="architecture" aria-pressed="false">Arquitectura</button>
+          <button class="chip" type="button" data-col="quality" aria-pressed="false">Calidad</button>
+          <button class="chip" type="button" data-col="nasa" aria-pressed="false">NASA</button>
         </div>
       </div>
     </section>
 
-    <section>
-      <h2>Instalar desde repositorio en Kodi</h2>
-      <ol>
-        <li>Ve a <strong>Ajustes</strong> → <strong>Administrador de archivos</strong> → <strong>Añadir fuente</strong>.</li>
-        <li>Introduce esta URL exacta: <code>https://espakodi.github.io/simplewalltv/</code></li>
-        <li>Asígnale un nombre (por ejemplo, <code>simplewalltv</code>) y pulsa OK.</li>
-        <li>Ve a <strong>Add-ons</strong> → icono de paquete → <strong>Instalar desde archivo ZIP</strong> (activa <strong>Orígenes desconocidos</strong> si Kodi lo pide).</li>
-        <li>Selecciona la fuente <code>simplewalltv</code> → <code>repository.simplewalltv-1.0.0.zip</code>.</li>
-        <li>Cuando se instale, entra en <strong>Instalar desde repositorio</strong> → <strong>Simple Wall TV Repository</strong> → <strong>Add-ons de imágenes</strong> → <strong>Simple Wall TV</strong> → <strong>Instalar</strong>.</li>
-      </ol>
+    <div class="box source" id="fuente">
+      <strong>Fuente para Kodi</strong>
+      <div class="source-code">
+        <code id="url">https://espakodi.github.io/simplewalltv/</code>
+        <button class="copy" type="button" hidden>Copiar URL</button>
+      </div>
+    </div>
+    <p id="feedback" role="status"></p>
+
+    <section class="box" id="colecciones">
+      <h2>Qué incluye el add-on</h2>
+      <div class="features">
+        <div class="feat"><picture><source media="(max-width: 720px)" srcset="assets/feat-1-m.svg" width="300" height="105"><img src="assets/feat-1.svg" alt="" width="418" height="87"></picture></div>
+        <div class="feat"><picture><source media="(max-width: 720px)" srcset="assets/feat-2-m.svg" width="300" height="105"><img src="assets/feat-2.svg" alt="" width="418" height="87"></picture></div>
+        <div class="feat"><picture><source media="(max-width: 720px)" srcset="assets/feat-3-m.svg" width="300" height="105"><img src="assets/feat-3.svg" alt="" width="418" height="87"></picture></div>
+        <div class="feat"><picture><source media="(max-width: 720px)" srcset="assets/feat-4-m.svg" width="300" height="105"><img src="assets/feat-4.svg" alt="" width="418" height="87"></picture></div>
+      </div>
     </section>
 
-    <section>
-      <h2>Activar como salvapantallas</h2>
-      <p><strong>Ajustes</strong> → <strong>Interfaz</strong> → <strong>Salvapantallas</strong> → <strong>Modo de salvapantallas</strong> → <strong>Simple Wall TV</strong>.</p>
+    <section class="box box-strong" id="instalacion">
+      <h2>Instalar en Kodi</h2>
+      <fieldset>
+        <legend class="sr-only">Método de instalación</legend>
+        <input class="sr-only" type="radio" name="metodo" id="via-url" checked>
+        <input class="sr-only" type="radio" name="metodo" id="via-zip">
+        <div class="tabs">
+          <label for="via-url">Desde la fuente</label>
+          <label for="via-zip">Desde el ZIP</label>
+        </div>
+        <ol class="steps">
+          <li class="via-url">
+            <h3>Añade la fuente</h3>
+            <p>En <b>Ajustes → Administrador de archivos → Añadir fuente</b>, pulsa en <b>&lt;Ninguno&gt;</b> e introduce esta URL exacta:</p>
+            <div class="address">
+              <code>https://espakodi.github.io/simplewalltv/</code>
+              <button class="copy" type="button" hidden>Copiar</button>
+            </div>
+            <p>Ponle un nombre (por ejemplo <code>simplewalltv</code>) y pulsa <b>OK</b>. La dirección terminada en <code>.com</code> no sirve como fuente.</p>
+          </li>
+          <li class="via-zip">
+            <h3>Descarga el ZIP del repositorio</h3>
+            <p>Guarda el archivo en una carpeta accesible desde Kodi. Al instalar el repositorio recibirás las actualizaciones automáticas.</p>
+            <a class="zip-btn" href="repository.simplewalltv-1.0.0.zip" download>Descargar repository.simplewalltv-1.0.0.zip</a>
+          </li>
+          <li>
+            <h3>Instala el repositorio</h3>
+            <p>Entra en <b>Add-ons</b>, pulsa el icono de paquete (arriba a la izquierda) y elige <b>Instalar desde archivo ZIP</b>.</p>
+            <p class="via-url">Abre la fuente <code>simplewalltv</code> y selecciona <code>repository.simplewalltv-1.0.0.zip</code>.</p>
+            <p class="via-zip">Selecciona el archivo <code>repository.simplewalltv-1.0.0.zip</code> que acabas de descargar.</p>
+            <details>
+              <summary>¿Aparece un aviso de seguridad en Kodi?</summary>
+              <p>Ve a <b>Ajustes → Sistema → Add-ons</b>, activa <b>Orígenes desconocidos</b> y vuelve a seleccionar el ZIP.</p>
+            </details>
+          </li>
+          <li>
+            <h3>Instala Simple Wall TV</h3>
+            <p>Cuando aparezca la notificación de repositorio instalado, ve a <b>Instalar desde repositorio → Simple Wall TV Repository → Add-ons de imágenes → Simple Wall TV → Instalar</b>.</p>
+          </li>
+        </ol>
+      </fieldset>
+
+      <div class="saver-note">
+        <strong>Activar como salvapantallas:</strong>
+        Ajustes → Interfaz → Salvapantallas → Modo de salvapantallas → Simple Wall TV.
+      </div>
     </section>
 
-    <section>
-      <h2>Verificación de integridad</h2>
-      <pre>plugin.image.simplewalltv-1.0.6.zip
+    <section class="box box-strong" id="archivos">
+      <h2>Archivos</h2>
+      <ul class="downloads">
+        <li>
+          <a href="repository.simplewalltv-1.0.0.zip" download>repository.simplewalltv-1.0.0.zip</a><span>Repositorio · Actualización automática</span>
+        </li>
+        <li>
+          <a download href="plugin.image.simplewalltv/plugin.image.simplewalltv-1.0.6.zip">plugin.image.simplewalltv-1.0.6.zip</a><span>Solo el add-on · Actualización manual</span>
+        </li>
+      </ul>
+      <div hidden>
+        <a href="addons.xml">addons.xml</a><span></span>
+        <a href="addons.xml.md5">addons.xml.md5</a><span></span>
+      </div>
+
+      <details>
+        <summary>Verificación de integridad (MD5 y SHA-256)</summary>
+        <pre class="hashes">plugin.image.simplewalltv-1.0.6.zip
 MD5:    b1cd74621390780f41ef40c00330d212
 SHA256: ac37ad72babaafcdaa05c05b3fac7d3c61788776da44d1a7e873b523a7c0d400
 
 repository.simplewalltv-1.0.0.zip
 MD5:    c3ff2b3d65f0ce88d48d68c34842cfd6
 SHA256: 0b063956f540700c48376dc21dbcc17a7b9b8506d9b02553421d10ca0d7f7c41</pre>
+      </details>
     </section>
-
-    <footer>
-      <a rel="noopener" href="https://accessibleapps.pages.dev/">accessibleapps.pages.dev</a> ·
-      <a rel="noopener" href="https://github.com/espakodi/simplewalltv">GitHub</a>
-    </footer>
   </main>
+
+  <div class="wall-banner">
+    <span id="banner-title">Simple Wall TV</span>
+    <button id="banner-next" class="ctrl-btn" type="button">Siguiente</button>
+    <button id="banner-back" class="ctrl-btn" type="button">Volver</button>
+  </div>
+
+  <footer class="wrap">
+    <div class="box foot-box">
+      <span>Simple Wall TV · Fondos cargados en directo desde Wikimedia Commons y NASA</span>
+      <span class="foot-links">
+        <a rel="noopener noreferrer" href="https://accessibleapps.pages.dev/" target="_blank">accessibleapps.pages.dev</a>
+        <a rel="noopener noreferrer" href="https://espakodi.github.io/" target="_blank">espakodi.github.io</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var ROTATE_MS = 18000;
+    var MIN_W = 1920;
+    var MIN_H = 1080;
+    var MIN_RATIO = 1.3;
+    var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    var COLLECTIONS = {
+      featured: { label: "Wikimedia Commons", cat: "Featured pictures on Wikimedia Commons" },
+      quality: { label: "Wikimedia Commons", cat: "Quality images" },
+      landscapes: { label: "Wikimedia Commons", cat: "Featured pictures of landscapes" },
+      astronomy: {
+        label: "Wikimedia Commons",
+        cat: "Featured pictures of galaxies|Featured pictures of aurora|Featured pictures of comets|Featured pictures of black holes|Featured pictures of telescopes"
+      },
+      architecture: { label: "Wikimedia Commons", cat: "Featured pictures of architecture" },
+      nasa: { label: "NASA", nasa: true }
+    };
+    var NASA_TOPICS = ["nebula", "galaxy", "jupiter", "saturn", "earth from space", "aurora"];
+
+    var bgA = document.getElementById("bg-a");
+    var bgB = document.getElementById("bg-b");
+    var photoSrc = document.getElementById("photo-src");
+    var photoTitle = document.getElementById("photo-title");
+    var bannerTitle = document.getElementById("banner-title");
+    var btnPause = document.getElementById("btn-pause");
+    var btnPrev = document.getElementById("btn-prev");
+    var btnNext = document.getElementById("btn-next");
+    var toggleWall = document.getElementById("toggle-wall");
+    var clockEl = document.getElementById("clock");
+
+    var activeCol = "featured";
+    var queue = [];
+    var seen = {};
+    var history = [];
+    var histPos = -1;
+    var showingA = true;
+    var paused = REDUCED;
+    var loading = false;
+    var elapsed = 0;
+    var lastTick = Date.now();
+    var reqSeq = 0;
+
+    function updateClock() {
+      var now = new Date();
+      var h = String(now.getHours()).padStart(2, "0");
+      var m = String(now.getMinutes()).padStart(2, "0");
+      if (clockEl) clockEl.textContent = h + ":" + m;
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    function cleanTitle(raw) {
+      return String(raw || "")
+        .replace(/^File:/i, "")
+        .replace(/\.[a-z0-9]{2,5}$/i, "")
+        .replace(/_/g, " ")
+        .trim() || "Fotografía destacada";
+    }
+
+    function shuffle(arr) {
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = arr[i];
+        arr[i] = arr[j];
+        arr[j] = t;
+      }
+      return arr;
+    }
+
+    async function fetchBatch(colKey) {
+      var cfg = COLLECTIONS[colKey] || COLLECTIONS.featured;
+      if (cfg.nasa) {
+        var q = NASA_TOPICS[Math.floor(Math.random() * NASA_TOPICS.length)];
+        var page = 1 + Math.floor(Math.random() * 5);
+        var nUrl = "https://images-api.nasa.gov/search?q=" + encodeURIComponent(q) +
+          "&media_type=image&page_size=40&page=" + page;
+        var nRes = await fetch(nUrl);
+        if (!nRes.ok) return [];
+        var nJson = await nRes.json();
+        var items = (nJson && nJson.collection && nJson.collection.items) || [];
+        var out = [];
+        items.forEach(function (item) {
+          var links = Array.isArray(item.links) ? item.links : [];
+          var best = null;
+          links.forEach(function (lnk) {
+            if (!lnk || lnk.render !== "image" || typeof lnk.href !== "string") return;
+            if (!/\.(jpg|jpeg|png|webp)$/i.test(lnk.href)) return;
+            if (lnk.width >= MIN_W && lnk.height >= MIN_H && lnk.width / lnk.height >= MIN_RATIO) {
+              if (!best || (lnk.size || 0) < (best.size || 0)) best = lnk;
+            }
+          });
+          if (best && !seen[best.href]) {
+            var info = Array.isArray(item.data) && item.data[0] ? item.data[0] : {};
+            out.push({ url: best.href, title: info.title || "NASA", source: "NASA" });
+          }
+        });
+        return shuffle(out);
+      }
+
+      var search = encodeURIComponent('incategory:"' + cfg.cat + '"');
+      var wUrl = "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2" +
+        "&origin=*&generator=search&gsrsearch=" + search +
+        "&gsrnamespace=6&gsrlimit=18&gsrsort=random&prop=imageinfo" +
+        "&iiprop=url%7Csize%7Cmime&iiurlwidth=1920&requestid=" + Date.now();
+      var res = await fetch(wUrl);
+      if (!res.ok) return [];
+      var data = await res.json();
+      var pages = (data && data.query && data.query.pages) || [];
+      var list = Array.isArray(pages) ? pages : Object.values(pages);
+      var photos = [];
+      list.forEach(function (p) {
+        var info = p && Array.isArray(p.imageinfo) ? p.imageinfo[0] : null;
+        if (!info) return;
+        var mime = String(info.mime || "").toLowerCase();
+        if (mime !== "image/jpeg" && mime !== "image/png" && mime !== "image/webp") return;
+        var w = Number(info.width || 0);
+        var h = Number(info.height || 0);
+        if (w < MIN_W || h < MIN_H || (w / h) < MIN_RATIO) return;
+        var chosen = info.thumburl || (info.size && info.size <= 8388608 ? info.url : "");
+        if (!chosen) return;
+        chosen = chosen.replace(/^http:\/\//i, "https://");
+        if (seen[chosen]) return;
+        photos.push({ url: chosen, title: cleanTitle(p.title), source: "Wikimedia Commons" });
+      });
+      return shuffle(photos);
+    }
+
+    function preload(url) {
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        img.decoding = "async";
+        img.referrerPolicy = "no-referrer";
+        img.onload = function () { resolve(url); };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    function applyPhoto(item) {
+      var incoming = showingA ? bgB : bgA;
+      var outgoing = showingA ? bgA : bgB;
+      incoming.style.backgroundImage = 'url("' + item.url.replace(/"/g, "%22") + '")';
+      incoming.classList.add("active");
+      outgoing.classList.remove("active");
+      showingA = !showingA;
+      photoSrc.textContent = item.source;
+      photoTitle.textContent = item.title;
+      bannerTitle.textContent = item.source + " · " + item.title;
+      elapsed = 0;
+      lastTick = Date.now();
+    }
+
+    async function showNext() {
+      if (loading) return;
+      loading = true;
+      var mySeq = ++reqSeq;
+      try {
+        if (histPos < history.length - 1) {
+          histPos++;
+          var cached = history[histPos];
+          await preload(cached.url);
+          if (mySeq === reqSeq) applyPhoto(cached);
+          return;
+        }
+        for (var attempt = 0; attempt < 3; attempt++) {
+          if (!queue.length) {
+            var batch = await fetchBatch(activeCol);
+            if (mySeq !== reqSeq) return;
+            queue = queue.concat(batch);
+          }
+          while (queue.length) {
+            var cand = queue.shift();
+            if (seen[cand.url]) continue;
+            seen[cand.url] = true;
+            try {
+              await preload(cand.url);
+              if (mySeq !== reqSeq) return;
+              history.push(cand);
+              if (history.length > 30) history.shift();
+              histPos = history.length - 1;
+              applyPhoto(cand);
+              if (queue.length) preload(queue[0].url).catch(function () {});
+              return;
+            } catch (e) {}
+          }
+        }
+      } catch (e) {
+        photoTitle.textContent = "Fondo local (sin conexión con la galería)";
+      } finally {
+        loading = false;
+      }
+    }
+
+    async function showPrev() {
+      if (loading || histPos <= 0) return;
+      loading = true;
+      var mySeq = ++reqSeq;
+      try {
+        histPos--;
+        var item = history[histPos];
+        await preload(item.url);
+        if (mySeq === reqSeq) applyPhoto(item);
+      } catch (e) {
+      } finally {
+        loading = false;
+      }
+    }
+
+    function syncPauseBtn() {
+      btnPause.setAttribute("aria-pressed", String(paused));
+      btnPause.textContent = paused ? "Reanudar" : "Pausar";
+    }
+    syncPauseBtn();
+
+    btnPause.addEventListener("click", function () {
+      paused = !paused;
+      lastTick = Date.now();
+      syncPauseBtn();
+    });
+    btnNext.addEventListener("click", showNext);
+    btnPrev.addEventListener("click", showPrev);
+    document.getElementById("banner-next").addEventListener("click", showNext);
+
+    function setWallpaperMode(on) {
+      document.body.classList.toggle("view-wallpaper", on);
+      toggleWall.setAttribute("aria-pressed", String(on));
+      toggleWall.textContent = on ? "Mostrar web" : "Ver fondo";
+    }
+
+    toggleWall.addEventListener("click", function () {
+      setWallpaperMode(!document.body.classList.contains("view-wallpaper"));
+    });
+    document.getElementById("banner-back").addEventListener("click", function () {
+      setWallpaperMode(false);
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && document.body.classList.contains("view-wallpaper")) {
+        setWallpaperMode(false);
+      }
+    });
+
+    document.querySelectorAll(".chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var col = chip.getAttribute("data-col");
+        if (!col || col === activeCol) return;
+        activeCol = col;
+        queue = [];
+        reqSeq++;
+        loading = false;
+        document.querySelectorAll(".chip").forEach(function (c) {
+          c.setAttribute("aria-pressed", String(c === chip));
+        });
+        photoTitle.textContent = "Cargando colección...";
+        showNext();
+      });
+    });
+
+    setInterval(function () {
+      var now = Date.now();
+      if (paused || document.hidden || loading) {
+        lastTick = now;
+        return;
+      }
+      elapsed += now - lastTick;
+      lastTick = now;
+      if (elapsed >= ROTATE_MS) {
+        elapsed = 0;
+        showNext();
+      }
+    }, 250);
+
+    showNext();
+
+    var feedback = document.getElementById("feedback");
+    var copyTimer;
+    document.querySelectorAll(".copy").forEach(function (btn) {
+      btn.hidden = false;
+      btn.addEventListener("click", async function () {
+        var code = btn.parentElement.querySelector("code");
+        var ok = false;
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          ok = true;
+        } catch (e) {
+          var sel = window.getSelection();
+          sel.selectAllChildren(code);
+          try {
+            ok = document.execCommand("copy");
+            if (ok) sel.removeAllRanges();
+          } catch (e2) {}
+        }
+        clearTimeout(copyTimer);
+        feedback.textContent = ok ? "Fuente copiada al portapapeles." : "URL seleccionada. Cópiala manualmente.";
+        btn.classList.toggle("copied", ok);
+        copyTimer = setTimeout(function () {
+          feedback.textContent = "";
+          document.querySelectorAll(".copy").forEach(function (b) { b.classList.remove("copied"); });
+        }, 2500);
+      });
+    });
+
+    if (location.protocol !== "file:") {
+      fetch("addons.xml", { cache: "no-cache" })
+        .then(function (r) { return r.ok ? r.text() : ""; })
+        .then(function (txt) {
+          if (!txt) return;
+          var xml = new DOMParser().parseFromString(txt, "application/xml");
+          var node = xml.querySelector('addon[id="plugin.image.simplewalltv"]');
+          var ver = node && node.getAttribute("version");
+          if (!ver || !/^\d+(?:\.\d+){2}$/.test(ver)) return;
+          var file = "plugin.image.simplewalltv-" + ver + ".zip";
+          var verEl = document.getElementById("addon-ver");
+          if (verEl) verEl.textContent = "v" + ver;
+          var dl = document.querySelector('.downloads a[href^="plugin.image.simplewalltv/"]');
+          if (dl) {
+            dl.href = "plugin.image.simplewalltv/" + file;
+            dl.textContent = file;
+          }
+        })
+        .catch(function () {});
+    }
+
+    var navLinks = Array.prototype.slice.call(document.querySelectorAll(".nav-link"));
+    var navTargets = navLinks.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+    function updateNav() {
+      var offset = 110;
+      var active = 0;
+      var atBottom = window.scrollY > 0 &&
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      navTargets.forEach(function (sec, idx) {
+        if (!sec) return;
+        if (atBottom || sec.getBoundingClientRect().top <= offset) active = idx;
+      });
+      navLinks.forEach(function (lnk, idx) {
+        if (idx === active) lnk.setAttribute("aria-current", "location");
+        else lnk.removeAttribute("aria-current");
+      });
+    }
+    window.addEventListener("scroll", updateNav, { passive: true });
+    window.addEventListener("resize", updateNav);
+  })();
+  </script>
 </body>
 </html>
